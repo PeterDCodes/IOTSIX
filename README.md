@@ -34,7 +34,7 @@ The service runs at `http://localhost:3000`.
 
 ## Documentation
 
-- [IOTSIX quickstart](docs/quickstart.md) - Prepare the image and database, then run `make project`.
+- [IOTSIX quickstart](docs/quickstart.md) - Configure the environment and database, then run `make project`.
 - [Docker project setup](docs/docker-project.md) - Compose services, port mappings, and PostgreSQL setup.
 - [Project setup scripts](docs/scripts.md) - Startup order and each script’s role.
 - [Deployment](docs/deployment.md) - single-site and multi-site IIoT deployment models, capabilities, and operational limits.

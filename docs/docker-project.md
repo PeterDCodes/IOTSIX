@@ -18,16 +18,16 @@ All services run on a shared Docker network. You can change the published host p
 
 ## Dependencies
 
-The stack assumes an external PostgreSQL database is available and has been seeded with the tables IOT Auth Manager needs. See the [README setup instructions](../README.md#setup) for the seed command. Configure the database connection in the repository root `.env` before deploying the Compose project.
+The stack assumes an external PostgreSQL database is available and has been seeded with the tables IOT Auth Manager needs. Follow the [quickstart](quickstart.md) for database seeding instructions. Configure the database connection in the repository root `.env` before deploying the Compose project.
 
 ## Local gateway setup
 
 Run these commands from the repository root. If this is a fresh checkout, copy `.env-sample` to `.env` and set your local credentials. Compose and the APISIX provisioning scripts both use this file. Relative `PUB_KEY_PATH` values start at the repository root.
 
-Make the `iot-auth-manager:latest` image available locally and install Docker Compose, OpenSSL, `curl`, and `jq`. Then run:
+Install Docker Compose, OpenSSL, `curl`, and `jq`. Then run:
 
 ```sh
 make project
 ```
 
-The target creates missing JWT and localhost TLS pairs, builds the example API, starts Compose, and provisions APISIX after its Admin API is ready. It reuses existing pairs and stops if a pair is incomplete. If setup fails, fix the reported issue and rerun `make project`.
+The target creates missing JWT and localhost TLS pairs, uses Compose to pull IOT Auth Manager from GHCR and build the example API, starts the stack, and provisions APISIX after its Admin API is ready. It reuses existing pairs and stops if a pair is incomplete. If setup fails, fix the reported issue and rerun `make project`.

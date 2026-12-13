@@ -18,10 +18,6 @@ done
 
 docker compose config --quiet
 docker info --format '{{.ServerVersion}}' >/dev/null
-if ! docker image inspect iot-auth-manager:latest >/dev/null; then
-    printf 'Make iot-auth-manager:latest available locally before running make project.\n' >&2
-    exit 1
-fi
 
 ensure_pair() {
     local first=$1 second=$2 generator=$3
@@ -42,8 +38,7 @@ if [[ ! -r "$PUB_KEY_PATH" || ! -s "$PUB_KEY_PATH" ]]; then
     exit 1
 fi
 
-docker build -t example-api:latest APISIX/example
-docker compose up -d
+docker compose up -d --build
 
 printf 'Waiting for the APISIX Admin API...\n'
 deadline=$((SECONDS + 60))

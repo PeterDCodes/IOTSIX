@@ -43,7 +43,7 @@ services:
 
 
   iot-auth-manager:
-    image: iot-auth-manager:latest
+    image: ghcr.io/peterdcodes/iot-auth-manager:latest
     container_name: iot-auth-manager
 
     environment:
@@ -73,6 +73,8 @@ services:
   # Example of an API Protected by APISIX
   example-api:
     image: example-api:latest
+    build: ./APISIX/example
+    pull_policy: build
     container_name: example_api
     restart: unless-stopped
 

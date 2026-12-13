@@ -1,15 +1,15 @@
 # Project setup scripts
 
-Run `make project` from the repository root. Before the first run, copy `.env-sample` to `.env` and configure it, make the `iot-auth-manager:latest` image available locally, and seed the external PostgreSQL database. The scripts require Bash, Docker with Compose, OpenSSL, `curl`, and `jq`. See the [Docker project guide](docker-project.md) for the stack and its prerequisites.
+Run `make project` from the repository root. Before the first run, copy `.env-sample` to `.env`, configure it, and seed the external PostgreSQL database. The scripts require Bash, Docker with Compose, OpenSSL, `curl`, and `jq`. See the [Docker project guide](docker-project.md) for the stack and its prerequisites.
 
 [`load-env.sh`](../APISIX/scripts/load-env.sh) is the shared helper sourced by `project.sh` and by each provisioning script. It finds and exports variables from the root `.env`. It resolves relative `PUB_KEY_PATH` values from the repository root and defaults to `keys/public.pem`.
 
 ## Startup order
 
-1. [`APISIX/project.sh`](../APISIX/project.sh) runs the workflow. It loads the environment, checks for `ADMIN_KEY` and `SERVICE_KEY`, validates the Compose configuration, and checks that Docker is running and the IOT Auth Manager image is available.
+1. [`APISIX/project.sh`](../APISIX/project.sh) runs the workflow. It loads the environment, checks for `ADMIN_KEY` and `SERVICE_KEY`, validates the Compose configuration, and checks that Docker is running.
 2. [`keys/makeKeys.sh`](../keys/makeKeys.sh) generates the RSA private and public keys in `keys/` if both are missing. IOT Auth Manager signs JWTs with the private key. The HTTP consumer and MQTT proxy use the public key to verify them.
 3. [`self-cert.sh`](../APISIX/scripts/self-cert.sh) generates a self-signed certificate for `localhost` if both TLS files are missing. It writes `server.crt` and `server.key` to `APISIX/tls/`.
-4. `project.sh` checks that the configured public key is readable and nonempty, builds `example-api:latest`, and starts the stack with `docker compose up -d`.
+4. `project.sh` checks that the configured public key is readable and nonempty, then runs `docker compose up -d --build`. Compose pulls registry images, including IOT Auth Manager, builds `example-api:latest` from `APISIX/example`, and starts the stack.
 5. `project.sh` polls the APISIX Admin API's `/routes` endpoint using `ADMIN_KEY`, with a roughly 60-second deadline. Once the request succeeds, it hands off to [`setup.sh`](../APISIX/scripts/setup.sh).
 
 ## Gateway provisioning order
