@@ -1,4 +1,4 @@
-# IOT Auth Manager
+# IOTSIX
 
 PostgreSQL-backed device authentication using RS256 JWTs. The auth service signs tokens with its private key; APIs verify them with the published public key.
 
