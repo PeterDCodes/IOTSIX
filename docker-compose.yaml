@@ -43,7 +43,7 @@ services:
 
 
   iot-auth-manager:
-    image: ghcr.io/peterdcodes/iot-auth-manager:latest
+    image: ghcr.io/peterdcodes/iot-auth-manager:1.0.1
     container_name: iot-auth-manager
 
     environment:
