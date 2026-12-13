@@ -2,26 +2,12 @@
 
 set -euo pipefail
 
-ENV_FILE=".env"
-
-# -------------------------------------------------------
-# Load environment variables
-# -------------------------------------------------------
-echo "Loading configuration from ${ENV_FILE}"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-    echo "ERROR: ${ENV_FILE} not found"
-    exit 1
-fi
-
-set -a
-source "$ENV_FILE"
-set +a
+source "$(dirname -- "${BASH_SOURCE[0]}")/load-env.sh"
 
 # Validate required variables
 : "${ADMIN_KEY:?ERROR: ADMIN_KEY is not set}"
+: "${APISIX_ADMIN_URL:=http://127.0.0.1:9180/apisix/admin}"
 : "${SERVICE_KEY:?ERROR: SERVICE_KEY is not set}"
-: "${PUB_KEY_PATH:?ERROR: PUB_KEY_PATH is not set}"
 
 echo "Configuration loaded successfully."
 
@@ -73,7 +59,7 @@ if curl --fail-with-body \
     --silent \
     --show-error \
     -X PUT \
-    "http://127.0.0.1:9180/apisix/admin/consumers" \
+    "${APISIX_ADMIN_URL%/}/consumers" \
     -H "X-API-KEY: ${ADMIN_KEY}" \
     -H "Content-Type: application/json" \
     -d "$PAYLOAD"

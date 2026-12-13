@@ -2,13 +2,10 @@
 
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-if [[ -f .env ]]; then
-  source ./.env
-fi
+source "$(dirname -- "${BASH_SOURCE[0]}")/load-env.sh"
 
-: "${ADMIN_KEY:?Set ADMIN_KEY in APISIX/.env or in the environment}"
-: "${PUB_KEY_PATH:=./public.pem}"
+: "${ADMIN_KEY:?Set ADMIN_KEY in the repository .env or in the environment}"
+
 : "${APISIX_ADMIN_URL:=http://127.0.0.1:9180/apisix/admin}"
 : "${MQTT_BROKER_HOST:=mosquitto}"
 : "${MQTT_BROKER_PORT:=1883}"
@@ -20,7 +17,7 @@ if [[ ! -r "$PUB_KEY_PATH" || ! -s "$PUB_KEY_PATH" ]]; then
 fi
 if [[ "$MQTT_PROTOCOL_LEVEL" != 4 && "$MQTT_PROTOCOL_LEVEL" != 5 ]]; then
   printf 'MQTT_PROTOCOL_LEVEL must be 4 (MQTT 3.1.1) or 5 (MQTT 5).\n' >&2
-  exit 1
+  exit 2
 fi
 
 route_id=mqtt-route-proxy

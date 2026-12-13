@@ -2,24 +2,11 @@
 
 set -euo pipefail
 
-ENV_FILE=".env"
-
-# -------------------------------------------------------
-# Load environment variables
-# -------------------------------------------------------
-echo "Loading configuration from ${ENV_FILE}"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-    echo "ERROR: ${ENV_FILE} not found"
-    exit 1
-fi
-
-set -a
-source "$ENV_FILE"
-set +a
+source "$(dirname -- "${BASH_SOURCE[0]}")/load-env.sh"
 
 # Validate required variables
 : "${ADMIN_KEY:?ERROR: ADMIN_KEY is not set}"
+: "${APISIX_ADMIN_URL:=http://127.0.0.1:9180/apisix/admin}"
 
 echo "Configuration loaded successfully."
 
@@ -44,7 +31,7 @@ if curl --fail-with-body \
     --silent \
     --show-error \
     -X PUT \
-    "http://127.0.0.1:9180/apisix/admin/upstreams/iot-auth-manager" \
+    "${APISIX_ADMIN_URL%/}/upstreams/iot-auth-manager" \
     -H "X-API-KEY: ${ADMIN_KEY}" \
     -H "Content-Type: application/json" \
     -d "$PAYLOAD"
@@ -78,7 +65,7 @@ if curl --fail-with-body \
     --silent \
     --show-error \
     -X PUT \
-    "http://127.0.0.1:9180/apisix/admin/services/iot-auth-manager" \
+    "${APISIX_ADMIN_URL%/}/services/iot-auth-manager" \
     -H "X-API-KEY: ${ADMIN_KEY}" \
     -H "Content-Type: application/json" \
     -d "$PAYLOAD"
@@ -118,7 +105,7 @@ if curl --fail-with-body \
     --silent \
     --show-error \
     -X PUT \
-    "http://127.0.0.1:9180/apisix/admin/routes/iot-auth-manager" \
+    "${APISIX_ADMIN_URL%/}/routes/iot-auth-manager" \
     -H "X-API-KEY: ${ADMIN_KEY}" \
     -H "Content-Type: application/json" \
     -d "$PAYLOAD"

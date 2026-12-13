@@ -1,14 +1,20 @@
 # IOTSIX
 
-PostgreSQL-backed device authentication using RS256 JWTs. The auth service signs tokens with its private key; APIs verify them with the published public key.
+Manage industrial IoT devices and the services they use through a single Apache APISIX gateway. Devices can register, refresh credentials, call HTTPS APIs, and connect to MQTT brokers through the same gateway. This gives manufacturing and industrial teams one place to manage authentication, TLS, and routing for two common industrial protocols.
 
-<img width="2312" height="1284" alt="image" src="https://github.com/user-attachments/assets/ffdfdf13-ab05-4170-8954-ca1804a8ee55" />
+## Overview
+
+- **Manage device identities.** IOT Auth Manager stores device registrations in PostgreSQL and issues short-lived RS256 JSON Web Tokens (JWTs).
+- **Secure APIs and MQTT with the same device credentials.** APISIX checks tokens on HTTPS requests with its built-in `jwt-auth` plugin. The custom `mqtt-auth-proxy` plugin checks tokens when devices connect over MQTT with TLS. The gateway forwards authenticated traffic to the API or broker.
+- **Extend the gateway with plugins.** The shared gateway provides a place to add logging and monitoring through APISIX plugins as the deployment grows.
+
+<img width="2100" height="822" alt="image" src="https://github.com/user-attachments/assets/7f8a3fdc-2b71-4cb5-a56c-f8f78aa25441" />
 
 
 ## Directory Structure
-- clients - implementation of client devices registering to service and maintaing secret, refresh, etc.
-- middelware - Standard authenticate middelwear and example of how to use in express projects
-- service - Main DIR containing the authentication mmanager service
+- clients - implementation of client devices registering with the service and maintaining secrets, refresh, etc.
+- middleware - Standard authentication middleware and an example of how to use it in Express projects
+- service - Main DIR containing the authentication manager service
 
 ## Setup
 
@@ -28,10 +34,13 @@ The service runs at `http://localhost:3000`.
 
 ## Documentation
 
+- [IOTSIX quickstart](docs/quickstart.md) - Prepare the image and database, then run `make project`.
+- [Docker project setup](docs/docker-project.md) - Compose services, port mappings, and PostgreSQL setup.
+- [Project setup scripts](docs/scripts.md) - Startup order and each script’s role.
 - [Deployment](docs/deployment.md) - single-site and multi-site IIoT deployment models, capabilities, and operational limits.
 - [JWT token configurations](docs/jwt-token-configs.md) - set up default and named configurations in PostgreSQL and select them when refreshing a token.
 - [MQTT authentication through APISIX](docs/mqtt-authentication.md) - shared JWT authentication for HTTP APIs and MQTT, and private broker access.
-- [TLS in APISIX](docs/apisix-tls.md) - HTTPS for IOT Auth Manager, MQTT over TLS, and certificate trust.
+- [TLS in APISIX](docs/tls.md) - HTTPS for IOT Auth Manager, MQTT over TLS, and certificate trust.
 
 ## Authentication contract
 

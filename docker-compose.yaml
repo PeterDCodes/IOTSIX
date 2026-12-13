@@ -1,0 +1,88 @@
+services:
+
+  etcd:
+    image: bitnamilegacy/etcd:3.5.11
+    container_name: apisix-etcd
+    restart: unless-stopped
+
+    environment:
+      ETCD_ENABLE_V2: "true"
+      ALLOW_NONE_AUTHENTICATION: "yes"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://etcd:2379"
+      ETCD_LISTEN_CLIENT_URLS: "http://0.0.0.0:2379"
+
+    volumes:
+      - etcd_data:/bitnami/etcd
+
+    networks:
+      - apisix
+
+  apisix:
+    image: apache/apisix:latest
+    container_name: apisix
+    restart: unless-stopped
+
+    env_file:
+      - ./.env
+
+    depends_on:
+      - etcd
+
+    volumes:
+      - ./APISIX/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./APISIX/custom-plugins:/opt/custom-plugins:ro
+
+    ports:
+      - "9080:9080"
+      - "9443:9443"
+      - "127.0.0.1:9180:9180"
+      - "127.0.0.1:9100:9100"
+
+    networks:
+      - apisix
+
+
+  iot-auth-manager:
+    image: iot-auth-manager:latest
+    container_name: iot-auth-manager
+
+    environment:
+      NODE_ENV: production
+      # PostgreSQL runs on the host, outside this container.
+      JWT_PRIVATE_KEY_PATH: /app/keys/private.pem
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+
+    volumes:
+      - ./keys/private.pem:/app/keys/private.pem:ro
+      - ./keys/public.pem:/app/keys/public.pem:ro
+
+    env_file:
+      - ./.env
+
+    networks:
+      - apisix
+
+  # Basic mosquitto mqtt broker set up
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    networks:
+      - apisix
+
+  # Example of an API Protected by APISIX
+  example-api:
+    image: example-api:latest
+    container_name: example_api
+    restart: unless-stopped
+
+    networks:
+      - apisix
+
+
+networks:
+  apisix:
+
+volumes:
+  etcd_data:
+    name: apisix-etcd-data

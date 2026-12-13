@@ -1,34 +1,28 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Structure
 
-- `app.js` creates the Express application, mounts routers, and listens on port 3000.
-- `routes/` contains public, protected, and authentication endpoints. Keep each route grouped by access level and purpose.
-- `middlewear/` contains request middleware such as `authenticate.js`. Retain the existing directory name when adding imports or files.
-- `data/` owns PostgreSQL access, device operations, and schema seeding.
-- `client/` contains the in-progress reusable authentication client.
-- Local environment values belong in `.env` and must not be committed.
+- `APISIX/` contains the Docker Compose stack, gateway configuration, Bash provisioning scripts, and the custom `mqtt-auth-proxy.lua` stream plugin.
+- `APISIX/example/` contains the Express demo upstream and its Dockerfile. The Compose stack consumes IOT Auth Manager as a separate container image.
+- `clients/` contains a JavaScript device client, Paho MQTT examples, and a Node-RED example flow. `docs/` contains deployment and configuration guides and architecture PDFs. `keys/makeKeys.sh` generates JWT signing keys.
 
-## Build, Test, and Development Commands
+## Build and Run Locally
 
-Run `npm install` to install dependencies. Common commands are:
+Run the following commands from the repository root.
 
-- `npm start` — starts the API with `node app.js` at `http://localhost:3000`.
-- `npm run seed` — idempotently creates the PostgreSQL `devices` table using the standard `PG*` environment variables.
-- `npm test` — runs the Node.js test suite.
+- `cp .env-sample .env` creates the local configuration. Set credentials and point it at a seeded external PostgreSQL database.
+- `docker build -t example-api:latest APISIX/example` builds the Express upstream. Make `iot-auth-manager:latest` available locally. On a fresh setup, run `make keys` to create the JWT key pair in `keys/`.
+- `docker compose config --quiet` validates Compose configuration. `docker compose up -d` starts the stack.
+- `bash APISIX/scripts/self-cert.sh` creates a localhost TLS certificate in `APISIX/tls/`. Once the gateway is ready, run `bash APISIX/scripts/setup.sh` to provision routes, the consumer, and TLS. Provisioning uses `curl` and `jq`.
 
-There is no compile or build step.
+## Coding Style
 
-## Coding Style & Naming Conventions
+Follow the indentation in neighboring code. Use two spaces in YAML and Express handlers, and four spaces in Lua and Python blocks. Use `snake_case` in Lua and Python and kebab-case for Bash script names. Keep JavaScript examples in ES module syntax. Keep local environment files, private keys, and device credentials out of commits.
 
-Use modern JavaScript with ES module `import`/`export` syntax. Follow the existing two-space indentation in routing and application code, match surrounding punctuation, and prefer `const` unless reassignment is required. Use `camelCase` for functions and variables, `PascalCase` for classes, and lowercase descriptive filenames such as `authentication.js`. Keep route handlers focused; place persistence logic in `data/` and reusable request checks in middleware.
+## Testing
 
-No formatter or linter is configured. Keep changes focused and match the surrounding file's style.
+Use manual smoke tests. The Express package's `npm test` script is a placeholder. No automated suite, coverage threshold, or test naming convention is configured. After gateway changes, check device registration and token refresh, make an authenticated HTTPS request, and run `clients/mqtt/mqtt-tls.py` with a valid JWT and the local gateway settings to confirm publishing. Verify that invalid credentials are rejected on affected routes.
 
-## Testing Guidelines
+## Commits and Pull Requests
 
-Name test files `*.test.js`, colocated with modules or under `test/`. For database behavior, seed a fresh PostgreSQL database, start the server, and exercise affected endpoints with `curl` or an API client. Cover success, validation, duplicate-device, and authorization failure paths.
-
-## Commit & Pull Request Guidelines
-
-Recent commits use short, action-oriented summaries, usually in sentence case (for example, `added readme`). Prefer clearer imperative subjects such as `Add refresh token validation`, and keep each commit scoped to one logical change. Pull requests should explain behavior changes, list verification commands, link relevant issues, and include example requests/responses for API changes. Call out schema or security implications explicitly; screenshots are only needed for user-visible client changes.
+Recent commits use short, plain-language subjects such as “Fix spelling errors in README.md”. Describe the behavior changed, include verification steps and results, and link the related issue when applicable.
