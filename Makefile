@@ -1,6 +1,9 @@
-.PHONY: keys apisix-setup
+.PHONY: keys apisix-setup project
 keys:
 	bash keys/makeKeys.sh
 
 apisix-setup:
-	bash APISIX/tls/self-cert.sh && bash APISIX/setup.sh
+	bash APISIX/scripts/self-cert.sh && bash APISIX/scripts/setup.sh
+
+project:
+	bash APISIX/project.sh

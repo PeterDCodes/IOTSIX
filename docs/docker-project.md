@@ -24,14 +24,10 @@ The stack assumes an external PostgreSQL database is available and has been seed
 
 Run these commands from the repository root. If this is a fresh checkout, copy `.env-sample` to `.env` and set your local credentials. Compose and the APISIX provisioning scripts both use this file. Relative `PUB_KEY_PATH` values start at the repository root.
 
-Make the `iot-auth-manager:latest` image available locally. On a fresh setup, run `make keys` to create the JWT key pair in `keys/`. Keep your existing pair if you already have one.
+Make the `iot-auth-manager:latest` image available locally and install Docker Compose, OpenSSL, `curl`, and `jq`. Then run:
 
 ```sh
-docker build -t example-api:latest APISIX/example
-docker compose config --quiet
-docker compose up -d
-bash APISIX/tls/self-cert.sh
-make apisix-setup
+make project
 ```
 
-Run the provisioning target once APISIX is ready. The scripts require `curl` and `jq`.
+The target creates missing JWT and localhost TLS pairs, builds the example API, starts Compose, and provisions APISIX after its Admin API is ready. It reuses existing pairs and stops if a pair is incomplete. If setup fails, fix the reported issue and rerun `make project`.

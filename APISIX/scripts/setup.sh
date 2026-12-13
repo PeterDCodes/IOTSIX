@@ -5,22 +5,17 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 run_setup() {
-  local name=$1
-  local script=$2
+    local name=$1
+    local script=$2
 
-  echo
-  echo "Setting up ${name}..."
-  (
-    bash "$script_dir/scripts/${script}"
-  )
+    printf '\nSetting up %s...\n' "$name"
+    bash "$script_dir/$script"
 }
 
 run_setup "auth manager" "setup-auth-manager.sh"
 run_setup "consumer" "setup-consumer.sh"
 run_setup "example" "setup-demo-routes.sh"
-run_setup "mqtt-service" "mqtt-service.sh"
-run_setup "setup-tls" "setup-tls.sh"
+run_setup "MQTT service" "mqtt-service.sh"
+run_setup "TLS" "setup-tls.sh"
 
-
-echo
-echo "Setup completed successfully."
+printf '\nSetup completed successfully.\n'
