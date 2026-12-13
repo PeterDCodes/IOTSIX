@@ -29,8 +29,8 @@ services:
       - etcd
 
     volumes:
-      - ./config.yaml:/usr/local/apisix/conf/config.yaml:ro
-      - ./custom-plugins:/opt/custom-plugins:ro
+      - ./APISIX/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./APISIX/custom-plugins:/opt/custom-plugins:ro
 
     ports:
       - "9080:9080"
@@ -43,7 +43,7 @@ services:
 
 
   iot-auth-manager:
-    image: iot-auth-manager:v2.0.0
+    image: iot-auth-manager:latest
     container_name: iot-auth-manager
 
     environment:
