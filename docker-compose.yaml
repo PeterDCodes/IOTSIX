@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
 
     env_file:
-          - ./.env
+      - ./.env
 
     depends_on:
       - etcd
@@ -53,11 +53,11 @@ services:
       JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
 
     volumes:
-      - ./private.pem:/app/keys/private.pem:ro
-      - ./public.pem:/app/keys/public.pem:ro
+      - ./keys/private.pem:/app/keys/private.pem:ro
+      - ./keys/public.pem:/app/keys/public.pem:ro
 
     env_file:
-      - .env
+      - ./.env
 
     networks:
       - apisix

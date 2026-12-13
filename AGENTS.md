@@ -8,12 +8,12 @@
 
 ## Build and Run Locally
 
-Run the following commands from `APISIX/`.
+Run the following commands from the repository root.
 
 - `cp .env-sample .env` creates the local configuration. Set credentials and point it at a seeded external PostgreSQL database.
-- `docker build -t example-api:latest example` builds the Express upstream. Make `iot-auth-manager:latest` available locally and put the JWT key pair at `APISIX/private.pem` and `APISIX/public.pem`.
+- `docker build -t example-api:latest APISIX/example` builds the Express upstream. Make `iot-auth-manager:latest` available locally. On a fresh setup, run `make keys` to create the JWT key pair in `keys/`.
 - `docker compose config --quiet` validates Compose configuration. `docker compose up -d` starts the stack.
-- `bash tls/self-cert.sh` creates a localhost TLS certificate. Once the gateway is ready, run `bash setup.sh` to provision routes, the consumer, and TLS. Provisioning uses `curl` and `jq`.
+- `bash APISIX/tls/self-cert.sh` creates a localhost TLS certificate in `APISIX/tls/`. Once the gateway is ready, run `make apisix-setup` to provision routes, the consumer, and TLS. Provisioning uses `curl` and `jq`.
 
 ## Coding Style
 

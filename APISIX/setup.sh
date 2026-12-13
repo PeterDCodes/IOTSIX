@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 run_setup() {
   local name=$1
   local script=$2
@@ -9,7 +11,7 @@ run_setup() {
   echo
   echo "Setting up ${name}..."
   (
-    bash "./scripts/${script}"
+    bash "$script_dir/scripts/${script}"
   )
 }
 

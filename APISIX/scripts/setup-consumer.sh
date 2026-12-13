@@ -2,26 +2,11 @@
 
 set -euo pipefail
 
-ENV_FILE=".env"
-
-# -------------------------------------------------------
-# Load environment variables
-# -------------------------------------------------------
-echo "Loading configuration from ${ENV_FILE}"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-    echo "ERROR: ${ENV_FILE} not found"
-    exit 1
-fi
-
-set -a
-source "$ENV_FILE"
-set +a
+source "$(dirname -- "${BASH_SOURCE[0]}")/load-env.sh"
 
 # Validate required variables
 : "${ADMIN_KEY:?ERROR: ADMIN_KEY is not set}"
 : "${SERVICE_KEY:?ERROR: SERVICE_KEY is not set}"
-: "${PUB_KEY_PATH:?ERROR: PUB_KEY_PATH is not set}"
 
 echo "Configuration loaded successfully."
 

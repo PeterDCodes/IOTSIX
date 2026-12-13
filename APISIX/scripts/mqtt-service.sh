@@ -2,16 +2,10 @@
 
 set -euo pipefail
 
-ENV_FILE=".env"
+source "$(dirname -- "${BASH_SOURCE[0]}")/load-env.sh"
 
-if [[ -f "$ENV_FILE" ]]; then
-  set -a
-  source "./$ENV_FILE"
-  set +a
-fi
+: "${ADMIN_KEY:?Set ADMIN_KEY in the repository .env or in the environment}"
 
-: "${ADMIN_KEY:?Set ADMIN_KEY in APISIX/.env or in the environment}"
-: "${PUB_KEY_PATH:=./public.pem}"
 : "${APISIX_ADMIN_URL:=http://127.0.0.1:9180/apisix/admin}"
 : "${MQTT_BROKER_HOST:=mosquitto}"
 : "${MQTT_BROKER_PORT:=1883}"

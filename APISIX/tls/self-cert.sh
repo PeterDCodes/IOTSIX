@@ -1,7 +1,11 @@
-# Gest a seld signed cert for TLS
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cert_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 openssl req -x509 -newkey rsa:2048 \
-  -keyout server.key \
-  -out server.crt \
+  -keyout "$cert_dir/server.key" \
+  -out "$cert_dir/server.crt" \
   -days 365 \
   -nodes \
   -subj "/CN=localhost" \

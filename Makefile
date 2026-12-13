@@ -3,4 +3,4 @@ keys:
 	bash keys/makeKeys.sh
 
 apisix-setup:
-	cd APISIX && bash setup.sh
+	bash APISIX/tls/self-cert.sh && bash APISIX/setup.sh
